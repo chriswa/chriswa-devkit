@@ -194,8 +194,10 @@ export const register: Register = on => {
 
   // A reply discarded at the end of a turn: the engine's nudge asking for visible
   // output becomes the denial. With nothing discarded the model ended silently, as
-  // it should, and the nudge only says so.
-  on('session.append', async ($, e, next) => {
+  // it should, and the nudge only says so. The nudge is an engine note; matching
+  // only that door keeps the org policy plugin, which holds the other doors past
+  // user mods, from reporting this hook skipped on every injected row.
+  on('session.append', { door: 'note' }, async ($, e, next) => {
     if (e.agentId !== undefined || e.message.isMeta !== true || !(await read($, muted))) return next(e)
     const text = e.message.content.map(block => (block.type === 'text' ? block.text : '')).join('')
     if (!EMPTY_RESPONSE_NUDGE.test(text)) return next(e)
